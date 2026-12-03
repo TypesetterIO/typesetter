@@ -325,12 +325,12 @@ class TypesetterTest extends TestCase
             'title' => 'Tom & <i>Jerry</i>',
             'author' => 'A <b>B</b>',
             'toc-header' => 'Contents & <i>more</i>',
+            'mpdf' => ['mode' => 'c'],
             'observers' => [
                 new class extends Observer {
                     public function pdfInitialized(Mpdf $mpdf): void
                     {
                         $mpdf->SetCompression(false);
-                        $mpdf->WriteHTML('<style>body, h1, h2 { font-family: chelvetica }</style>');
                     }
                 },
             ],
@@ -347,12 +347,13 @@ class TypesetterTest extends TestCase
             'theme' => __DIR__ . '/../data/bare-theme',
             'content' => __DIR__ . '/../data/content',
             'footer' => 'Foot {PAGENO}',
+            'mpdf' => ['mode' => 'c'],
             'observers' => [
                 new class extends Observer {
                     public function pdfInitialized(Mpdf $mpdf): void
                     {
                         $mpdf->SetCompression(false);
-                        $mpdf->WriteHTML('<style>@page { margin: 20mm } @page toc-page { margin: 30mm } footer { font-family: chelvetica }</style>');
+                        $mpdf->WriteHTML('<style>@page { margin: 20mm } @page toc-page { margin: 30mm }</style>');
                     }
 
                     public function chapterParsed(Chapter $chapter): void
@@ -376,12 +377,13 @@ class TypesetterTest extends TestCase
             'theme' => __DIR__ . '/../data/bare-theme',
             'content' => __DIR__ . '/../data/content',
             'footer' => 'Foot {PAGENO}',
+            'mpdf' => ['mode' => 'c'],
             'observers' => [
                 new class extends Observer {
                     public function pdfInitialized(Mpdf $mpdf): void
                     {
                         $mpdf->SetCompression(false);
-                        $mpdf->WriteHTML('<style>@page wide { margin: 10mm } .wide { page: wide } footer { font-family: chelvetica }</style>');
+                        $mpdf->WriteHTML('<style>@page wide { margin: 10mm } .wide { page: wide }</style>');
                     }
 
                     public function chapterParsed(Chapter $chapter): void
@@ -433,12 +435,12 @@ class TypesetterTest extends TestCase
             'content' => __DIR__ . '/../data/content',
             'footer' => 'Foot {PAGENO}',
             'toc-attributes' => ['resetpagenum' => 1],
+            'mpdf' => ['mode' => 'c'],
             'observers' => [
                 new class extends Observer {
                     public function pdfInitialized(Mpdf $mpdf): void
                     {
                         $mpdf->SetCompression(false);
-                        $mpdf->WriteHTML('<style>footer { font-family: chelvetica }</style>');
                     }
 
                     public function chapterParsed(Chapter $chapter): void
@@ -462,12 +464,12 @@ class TypesetterTest extends TestCase
             'theme' => __DIR__ . '/../data/bare-theme',
             'content' => __DIR__ . '/../data/content',
             'toc-attributes' => ['toc-preHTML' => '<h1>Custom & "quoted"</h1>'],
+            'mpdf' => ['mode' => 'c'],
             'observers' => [
                 new class extends Observer {
                     public function pdfInitialized(Mpdf $mpdf): void
                     {
                         $mpdf->SetCompression(false);
-                        $mpdf->WriteHTML('<style>h1 { font-family: chelvetica }</style>');
                     }
                 },
             ],
