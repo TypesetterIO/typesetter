@@ -13,6 +13,7 @@ make lint-fix                 # PHP CS Fixer rewrites files
 make analyze                  # PHPStan
 make test-php tests/Unit/ConfigTest.php
 make test-php -- --filter=testMissingThemeFileThrowsException
+make coverage                 # HTML report in coverage/, needs Xdebug
 make demo                     # writes demo/output.pdf (gitignored)
 make ci-docker PHP_VERSION=8.4   # the CI workflow in Docker via act
 ```
@@ -30,6 +31,8 @@ CI (`.github/workflows/ci.yml`): `qa` on PHP 8.5 runs zizmor, `composer validate
 
 - `declare(strict_types=1)` everywhere. PHP CS Fixer: PER-CS plus `declare_strict_types` and `no_unused_imports`, over `src`, `tests`, `demo`.
 - PHPStan level 10 over `src`, `tests`, `demo`, with the Mockery extension, no baseline. Suppressions are inline with the identifier and a reason: `// @phpstan-ignore argument.type (Config checked theme.html is readable)`.
+- A PHPStan finding for a state no real environment reaches gets an inline suppression, never a guard written for PHPStan.
+- Tests cover this library's code, not vendor behavior.
 - `stubs/Mpdf.stub` and `stubs/MpdfConfig.stub` type the mPDF members the library touches and its `ConfigVariables`/`FontVariables` defaults. New untyped mPDF access goes into a stub, not a suppression.
 - PHPUnit is strict (`stopOnFailure`, `failOn*` for warnings, notices, deprecations, risky, `beStrictAboutOutputDuringTests`). Only deprecations raised from `src` count.
 - `CHANGELOG.md`: Keep a Changelog, no dates on version headings. A user-visible change goes under `Unreleased` above `1.0.0`.
@@ -56,9 +59,9 @@ CI (`.github/workflows/ci.yml`): `qa` on PHP 8.5 runs zizmor, `composer validate
 - Observers (`Contracts\Observer`, base `Observers\Observer` with no-op hooks) come from config and may mutate state. `ObserverCollection` fans each hook out in list order.
 - Events (`src/Events/`, twelve payload-less classes implementing `Contracts\Event`) are fire-and-forget, registered with `Typesetter::listen($eventClass, callable)`, which throws `InvalidListenerException` for a class that does not implement `Event`. The CLI uses them only for progress output.
 
-**DOM helpers** on `Observers\Observer`: `getHtmlDocument(Chapter)` parses with `Dom\HTMLDocument::createFromString()` (chapter elements are the children of `body`); `setHtmlFromDocument()` writes `body->innerHTML` back. Never use legacy `DOMDocument::saveHTML()`: it minimizes boolean attributes to bare `checked`, and mPDF only reads `name="value"`, so task-list checkboxes render empty.
+**DOM helpers** on `Observers\Observer`: `getHtmlDocument(Chapter)` parses with `Dom\HTMLDocument::createFromString()` (chapter elements are the children of `body`); `setHtmlFromDocument()` writes `body->innerHTML` back. Never use legacy `DOMDocument::saveHTML()`: it minimizes boolean attributes to bare `checked`, and mPDF only reads `name="value"`, so task-list checkboxes render empty. The parser moves comments before the first element out of `body`, so a rewrite drops them.
 
-**Bundled observers:** `DefaultMarkdownConfiguration` (attributes, front matter, tempest/highlight fences as `<pre data-lang="..." class="notranslate">` with `hl-*` spans, `data-lang="txt"` for no or unknown language), `FirstElementInChapterCssClass`, `BreakToPageBreak`, `Credits`.
+**Bundled observers:** `DefaultMarkdownConfiguration` (attributes, front matter, tempest/highlight fences as `<pre data-lang="..." class="notranslate">` with `hl-*` spans and no inner `<code>`; `data-lang` is the highlighter's name for the language, so a `typescript` fence gets `ts`, and no or an unknown language gets `txt`), `FirstElementInChapterCssClass`, `BreakToPageBreak`, `Credits`.
 
 **Themes:** a directory with required `theme.html` and optional `cover.jpg` or `cover.html`. Output hooks a theme styles: `@page toc-page`, `h1#toc-header`, `footer.footer`, `.chapter-beginning`, `.credits-box`, `pre[data-lang]`, `hl-*`.
 
