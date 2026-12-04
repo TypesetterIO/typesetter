@@ -66,11 +66,18 @@ To learn more, please check out the [documentation](https://typesetter.io). This
 
 ## Demo
 
-`php demo/run.php` generates `demo/output.pdf`, a book that exercises the library's features and states on each page what it should look like.
+`make demo` generates `demo/output.pdf`, a book that exercises the library's features and states on each page what it should look like.
 
 ## Development
 
-Requires PHP 8.4 or newer and Composer. `make act` additionally needs Docker and [act](https://nektosact.com). On macOS, `brew install php composer act`.
+Requires PHP 8.4 or newer, Composer, `make`, and [zizmor](https://docs.zizmor.sh). `make ci-docker` additionally needs Docker and [act](https://nektosact.com). On macOS, `brew install php composer zizmor act`.
+
+```sh
+make install                  # install the dependencies
+make ci                       # every check: workflow audit, style, static analysis, tests
+make test-php -- --filter=testFoo   # some of the tests; dash flags go after --
+make demo                     # generate demo/output.pdf
+```
 
 Run `make` to list the available targets.
 
