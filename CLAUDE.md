@@ -7,25 +7,29 @@
 Run every project command through `make`. `make help` lists the targets. A command needed regularly that has no target gets one added to the `Makefile`.
 
 ```sh
-make ci                       # zizmor, PHP CS Fixer check, PHPStan, PHPUnit, in order
-make lint                     # lint-github (zizmor) and lint-php (PHP CS Fixer check)
+make install                  # composer install
+make ci                       # lint-github, lint-composer, then the composer ci script (PHP CS Fixer check, PHPStan, PHPUnit)
+make lint                     # lint-github (zizmor), lint-composer (composer validate and audit), lint-php (PHP CS Fixer check)
 make lint-fix                 # PHP CS Fixer rewrites files
 make analyze                  # PHPStan
+make test                     # test-php with no arguments
 make test-php tests/Unit/ConfigTest.php
-make test-php -- --filter=testMissingThemeFileThrowsException
+make test-php ARGS="--filter=testMissingThemeFileThrowsException"
 make coverage                 # HTML report in coverage/, needs Xdebug
 make demo                     # writes demo/output.pdf (gitignored)
-make ci-docker PHP_VERSION=8.4   # the CI workflow in Docker via act
 ```
 
-Run `make ci` once, when a task is done. It does not run CI's `composer validate --strict` or `composer audit`. `make lint-github` runs zizmor from the image pinned in `.tools/compose.yaml`, so it needs Docker. It runs offline unless `GH_TOKEN` is set.
+Run `make ci` once, when a task is done. It needs Docker, because `lint-github` runs zizmor from the image pinned in `.tools/compose.yaml`, and a network, because `lint-composer` runs `composer audit`. zizmor runs offline unless `GH_TOKEN` is set.
 
 Passing arguments to `test-php`:
-- Dash flags go after `--`: `make test-php -- --filter=testFoo`. Without it, make takes the flag as its own.
-- A value with spaces, or a word with `=` that does not start with `--`, needs `ARGS="..."`, which wins over positional words: `make test-php ARGS="-d memory_limit=512M"`.
-- A `--flag=value` word goes after `--` and is moved to the end of the argument list.
+
+1. No flags: type the words as they are. `make test-php tests/Unit/ConfigTest.php`
+2. Any flag: put every argument in `ARGS="..."`. A word containing `=` or `$` and a value containing spaces go in `ARGS` too, with single quotes around the value that has the spaces. `make test-php ARGS="tests/Unit/ConfigTest.php --filter=testFoo"`
+3. A command run often gets its own target: `make coverage`.
 
 CI (`.github/workflows/ci.yml`): `qa` on PHP 8.5 runs zizmor, `composer validate --strict`, `composer audit`, phpcs, phpstan; `tests` runs PHPUnit on 8.4 and 8.5 with highest dependencies and 8.4 with lowest. `composer.lock` is gitignored, so code must work at the lower bounds in `composer.json`.
+
+Dependency updates have a 3 day cooldown, set in `config.policy.cooldown.period` in `composer.json`, `default-days` in `.github/dependabot.yml`, and `days` in `.github/zizmor.yml`. A change to one means changing all three.
 
 ## Conventions
 
@@ -34,7 +38,7 @@ CI (`.github/workflows/ci.yml`): `qa` on PHP 8.5 runs zizmor, `composer validate
 - A PHPStan finding for a state no real environment reaches gets an inline suppression, never a guard written for PHPStan.
 - Tests cover this library's code, not vendor behavior.
 - `stubs/Mpdf.stub` and `stubs/MpdfConfig.stub` type the mPDF members the library touches and its `ConfigVariables`/`FontVariables` defaults. New untyped mPDF access goes into a stub, not a suppression.
-- PHPUnit is strict (`stopOnFailure`, `failOn*` for warnings, notices, deprecations, risky, `beStrictAboutOutputDuringTests`). Only deprecations raised from `src` count.
+- PHPUnit is strict (`stopOnFailure`, `stopOnError`, `failOn*` for warnings, notices, deprecations, risky, `beStrictAboutOutputDuringTests`). Only deprecations raised from `src` count.
 - `CHANGELOG.md`: Keep a Changelog, no dates on version headings. A user-visible change goes under `Unreleased` above `1.0.0`.
 
 ## Architecture

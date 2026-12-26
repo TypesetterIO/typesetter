@@ -70,16 +70,22 @@ To learn more, please check out the [documentation](https://typesetter.io). This
 
 ## Development
 
-Requires PHP 8.4 or newer, Composer, `make`, and Docker with Docker Compose. `make ci-docker` additionally needs [act](https://nektosact.com). On macOS, `brew install php composer act`.
+Requires PHP 8.4 or newer, Composer, `make`, and Docker with Docker Compose. On macOS, `brew install php composer`.
 
 ```sh
 make install                  # install the dependencies
-make ci                       # every check: workflow audit, style, static analysis, tests
-make test-php -- --filter=testFoo   # some of the tests; dash flags go after --
+make ci                       # every check: lint-github, lint-composer, code style, PHPStan, tests
+make test-php                 # the PHP tests
 make demo                     # generate demo/output.pdf
 ```
 
 Run `make` to list the available targets.
+
+Passing arguments to `test-php`:
+
+1. No flags: type the words as they are. `make test-php tests/Unit/ConfigTest.php`
+2. Any flag: put every argument in `ARGS="..."`. A word containing `=` or `$` and a value containing spaces go in `ARGS` too, with single quotes around the value that has the spaces. `make test-php ARGS="tests/Unit/ConfigTest.php --filter=testFoo"`
+3. A command run often gets its own target: `make coverage`.
 
 ## Changelog
 
