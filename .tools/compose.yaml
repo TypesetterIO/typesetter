@@ -1,0 +1,11 @@
+services:
+  zizmor:
+    image: ghcr.io/zizmorcore/zizmor:1.33.1
+    # A one-off run needs no project network.
+    network_mode: bridge
+    working_dir: /src
+    volumes:
+      - ..:/src
+    environment:
+      # Turns on the online audits when the caller sets it.
+      - GH_TOKEN

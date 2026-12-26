@@ -70,7 +70,7 @@ To learn more, please check out the [documentation](https://typesetter.io). This
 
 ## Development
 
-Requires PHP 8.4 or newer, Composer, `make`, and [zizmor](https://docs.zizmor.sh). `make ci-docker` additionally needs Docker and [act](https://nektosact.com). On macOS, `brew install php composer zizmor act`.
+Requires PHP 8.4 or newer, Composer, `make`, and Docker with Docker Compose. `make ci-docker` additionally needs [act](https://nektosact.com). On macOS, `brew install php composer act`.
 
 ```sh
 make install                  # install the dependencies

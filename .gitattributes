@@ -1,4 +1,5 @@
 /.github            export-ignore
+/.tools             export-ignore
 /demo               export-ignore
 /tests              export-ignore
 /.gitattributes     export-ignore

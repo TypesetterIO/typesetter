@@ -8,7 +8,7 @@ updates:
     schedule:
       interval: weekly
     cooldown:
-      default-days: 7
+      default-days: 3
     groups:
       composer:
         patterns:
@@ -19,8 +19,19 @@ updates:
     schedule:
       interval: weekly
     cooldown:
-      default-days: 7
+      default-days: 3
     groups:
       actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: docker-compose
+    directory: /.tools
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
+    groups:
+      docker-compose:
         patterns:
           - "*"

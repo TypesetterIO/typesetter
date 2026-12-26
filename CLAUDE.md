@@ -18,7 +18,7 @@ make demo                     # writes demo/output.pdf (gitignored)
 make ci-docker PHP_VERSION=8.4   # the CI workflow in Docker via act
 ```
 
-Run `make ci` once, when a task is done. It does not run CI's `composer validate --strict` or `composer audit`. Locally, `ci-docker`'s QA job fails at the zizmor action because the act image has no Python; the test jobs are what it verifies.
+Run `make ci` once, when a task is done. It does not run CI's `composer validate --strict` or `composer audit`. `make lint-github` runs zizmor from the image pinned in `.tools/compose.yaml`, so it needs Docker. It runs offline unless `GH_TOKEN` is set.
 
 Passing arguments to `test-php`:
 - Dash flags go after `--`: `make test-php -- --filter=testFoo`. Without it, make takes the flag as its own.

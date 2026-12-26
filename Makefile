@@ -64,7 +64,7 @@ install: ## Install the Composer dependencies
 ##@ Checks
 
 .PHONY: ci
-ci: ## Workflow audit, PHP style check, static analysis, tests, in order
+ci: lint-github ## Workflow audit, PHP style check, static analysis, tests, in order
 	$(COMPOSER) ci
 
 .PHONY: lint
@@ -72,7 +72,7 @@ lint: lint-github lint-php ## Every style check, changing no files
 
 .PHONY: lint-github
 lint-github: ## Audit the GitHub Actions workflows and Dependabot config
-	$(COMPOSER) zizmor
+	docker compose --progress quiet -f .tools/compose.yaml run --rm zizmor --quiet .
 
 .PHONY: lint-php
 lint-php: ## PHP style check, changing no files
