@@ -1,6 +1,6 @@
 services:
   zizmor:
-    image: ghcr.io/zizmorcore/zizmor:1.33.1
+    image: ghcr.io/zizmorcore/zizmor:1.34.0
     # A one-off run needs no project network.
     network_mode: bridge
     working_dir: /src
